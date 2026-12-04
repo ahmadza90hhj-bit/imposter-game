@@ -73,34 +73,3 @@ function start(){
   let cat=document.getElementById('cat').value;
   let list=words[cat];
   secret=list[Math.floor(Math.random()*list.length)];
-  imposterIdx=Math.floor(Math.random()*players.length);
-  current=0;
-  document.getElementById('setup').classList.add('hidden');
-  showPass();
-}
-function showPass(){
-  document.getElementById('pass').classList.remove('hidden');
-  document.getElementById('reveal').classList.add('hidden');
-  document.getElementById('passName').innerText='دور: '+players[current];
-}
-function showWord(){
-  document.getElementById('pass').classList.add('hidden');
-  document.getElementById('reveal').classList.remove('hidden');
-  if(current===imposterIdx){
-    document.getElementById('word').innerText='😈 انت الامبوستر!';
-  }else{
-    document.getElementById('word').innerText='الكلمة: '+secret;
-  }
-}
-function next(){
-  current++;
-  if(current>=players.length){
-    document.getElementById('reveal').classList.add('hidden');
-    document.getElementById('done').classList.remove('hidden');
-  }else{
-    showPass();
-  }
-}
-</script>
-</body>
-</html>
