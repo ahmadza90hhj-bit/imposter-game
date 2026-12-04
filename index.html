@@ -1,122 +1,65 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لعبة الامبوستر</title>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>لعبة الامبوستر</title>
 <style>
-body{font-family:system-ui;background:#111827;color:white;text-align:center;padding:20px}
+body{font-family:system-ui;background:#111827;color:#fff;text-align:center;padding:20px}
 .card{background:#1f2937;padding:20px;border-radius:20px;max-width:450px;margin:auto}
-input,select,button{width:100%;padding:14px;margin:6px 0;border-radius:12px;border:none;font-size:18px;box-sizing:border-box}
-button{background:#ef4444;color:white;font-weight:bold;cursor:pointer}
-button.green{background:#22c55e}
-button.add{background:#3b82f6}
-button.small{width:auto;padding:8px 14px;background:#374151}
+input,select,button{width:100%;padding:14px;margin:6px 0;border-radius:12px;border:none;font-size:18px}
+button{background:#ef4444;color:#fff;font-weight:bold}button.green{background:#22c55e}button.add{background:#3b82f6}
 .hidden{display:none}
-.big{font-size:32px;font-weight:bold;margin:20px 0}
-.row{display:flex;gap:5px;align-items:center}
-.row input{flex:1}
+.big{font-size:32px;font-weight:bold;margin:20px 0;line-height:1.4}
+.row{display:flex;gap:5px}.row input{flex:1}
+/* الكارت */
+.scratch-box{position:relative;width:100%;height:180px;background:#facc15;border-radius:16px;overflow:hidden;margin:15px 0}
+.scratch-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:#111827;padding:10px;text-align:center}
+#scratchCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 </style>
 </head>
-<body>
-<div class="card">
-<h1>🕵️ لعبة الامبوستر</h1>
-<div id="setup">
-<p>اكتب اسم كل لاعب في خانة لوحده:</p>
-<div id="playersBox"></div>
-<button class="add" id="addBtn">+ اضافة لاعب</button>
-<select id="cat">
-<option value="حيوانات">حيوانات</option>
-<option value="اكل">اكل</option>
-<option value="اماكن">اماكن</option>
-<option value="اشياء">اشياء</option>
-</select>
-<button id="startBtn">ابدأ اللعبة</button>
-<p style="color:#9ca3af;font-size:14px">اقل من 10 لاعبين = 1 امبوستر<br>10 او اكتر = 2 امبوستر</p>
-</div>
-<div id="pass" class="hidden">
-<h2 id="passName"></h2>
-<p>سلم الموبايل للاعب ده، ودوس اظهار</p>
-<button id="showBtn">اظهار كلمتي</button>
-</div>
+<body><div class="card"><h1>🕵️ لعبة الامبوستر</h1>
+<div id="setup"><div id="playersBox"></div><button class="add" id="addBtn">+ اضافة لاعب</button><select id="cat"><option>حيوانات</option><option>اكل</option><option>اماكن</option><option>اشياء</option></select><button id="startBtn">ابدأ اللعبة</button></div>
+<div id="pass" class="hidden"><h2 id="passName"></h2><p>سلم الموبايل للاعب ده</p><button id="showBtn">خد كارتك وخربش</button></div>
 <div id="reveal" class="hidden">
-<div class="big" id="word"></div>
+<p>خربش بصباعك 👇</p>
+<div class="scratch-box"><div class="scratch-text" id="word">...</div><canvas id="scratchCanvas"></canvas></div>
 <button class="green" id="nextBtn">تمام، اللي بعده</button>
 </div>
-<div id="done" class="hidden">
-<h2>خلصتوا؟</h2>
-<p id="doneText"></p>
-<button onclick="location.reload()">لعبة جديدة</button>
-</div>
-</div>
+<div id="done" class="hidden"><h2>خلصتوا؟</h2><p id="doneText"></p><button onclick="location.reload()">لعبة جديدة</button></div></div>
 <script>
-var words={
-"حيوانات":["اسد","قطة","كلب","فيل","حصان","قرد","نمر","دب"],
-"اكل":["بيتزا","كشري","برجر","ملوخية","محشي","شاورما","فول","طعمية"],
-"اماكن":["المدرسة","السينما","البحر","الحديقة","المستشفى","السوق","النادي","المطار"],
-"اشياء":["موبايل","كورة","كتاب","نضارة","عربية","ساعة","كرسي","مفتاح"]
-};
-var players=[], imposters=[], secret="", current=0, impCount=1;
-function addPlayer(){
-  var box=document.getElementById('playersBox');
-  var div=document.createElement('div');
-  div.className='row';
-  var count=box.children.length+1;
-  var inp=document.createElement('input');
-  inp.className='p-input';
-  inp.placeholder='اللاعب '+count;
-  var del=document.createElement('button');
-  del.className='small';
-  del.innerText='✕';
-  del.onclick=function(){div.remove();};
-  div.appendChild(inp);
-  div.appendChild(del);
-  box.appendChild(div);
-}
-for(var i=0;i<4;i++) addPlayer();
+var words={"حيوانات":["اسد","قطة","كلب","فيل"],"اكل":["بيتزا","كشري","برجر","ملوخية"],"اماكن":["المدرسة","البحر","السينما","النادي"],"اشياء":["موبايل","كورة","كتاب","عربية"]};
+var players=[],imposters=[],secret="",current=0,impCount=1,firstImpName="";
+function addPlayer(){var b=document.getElementById('playersBox');var d=document.createElement('div');d.className='row';var inp=document.createElement('input');inp.placeholder='اسم اللاعب '+(b.children.length+1);inp.className='p-input';d.appendChild(inp);b.appendChild(d);}
+for(var i=0;i<4;i++)addPlayer();
 document.getElementById('addBtn').onclick=addPlayer;
-document.getElementById('startBtn').onclick=function(){
-  players=[];
-  var inputs=document.querySelectorAll('.p-input');
-  for(var i=0;i<inputs.length;i++){ var v=inputs[i].value.trim(); if(v) players.push(v); }
-  if(players.length<3){alert('اكتب 3 لاعبين على الاقل');return;}
-  var cat=document.getElementById('cat').value;
-  var list=words[cat];
-  secret=list[Math.floor(Math.random()*list.length)];
-  impCount = players.length >= 10 ? 2 : 1;
-  imposters=[];
-  while(imposters.length<impCount){
-    var r=Math.floor(Math.random()*players.length);
-    if(imposters.indexOf(r)===-1) imposters.push(r);
-  }
-  current=0;
-  document.getElementById('setup').classList.add('hidden');
-  showPass();
-};
-function showPass(){
-  document.getElementById('pass').classList.remove('hidden');
-  document.getElementById('reveal').classList.add('hidden');
-  document.getElementById('passName').innerText='دور: '+players[current];
+document.getElementById('startBtn').onclick=function(){players=[];var ins=document.querySelectorAll('.p-input');for(var i=0;i<ins.length;i++){if(ins[i].value.trim())players.push(ins[i].value.trim());}if(players.length<3){alert('اكتب 3 لاعبين');return;}var list=words[document.getElementById('cat').value];secret=list[Math.floor(Math.random()*list.length)];impCount=players.length>=10?2:1;imposters=[];firstImpName="";while(imposters.length<impCount){var r=Math.floor(Math.random()*players.length);if(imposters.indexOf(r)==-1)imposters.push(r);}current=0;document.getElementById('setup').classList.add('hidden');showPass();};
+function showPass(){document.getElementById('pass').classList.remove('hidden');document.getElementById('reveal').classList.add('hidden');document.getElementById('passName').innerText='دور: '+players[current];}
+
+// الخربشة
+var canvas=document.getElementById('scratchCanvas'), ctx=canvas.getContext('2d'), isScratching=false;
+function setupScratch(){
+  var box=document.querySelector('.scratch-box');
+  canvas.width=box.offsetWidth; canvas.height=box.offsetHeight;
+  ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#9ca3af'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#fff'; ctx.font='bold 20px system-ui'; ctx.textAlign='center';
+  ctx.fillText('✨ خربش هنا ✨', canvas.width/2, canvas.height/2);
 }
+function getPos(e){var r=canvas.getBoundingClientRect();var x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;var y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;return {x:x,y:y};}
+function scratch(e){if(!isScratching)return;e.preventDefault();var p=getPos(e);ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(p.x,p.y,25,0,Math.PI*2);ctx.fill();}
+canvas.addEventListener('mousedown',function(e){isScratching=true;scratch(e);});
+canvas.addEventListener('mousemove',scratch);
+window.addEventListener('mouseup',function(){isScratching=false;});
+canvas.addEventListener('touchstart',function(e){isScratching=true;scratch(e);},{passive:false});
+canvas.addEventListener('touchmove',scratch,{passive:false});
+canvas.addEventListener('touchend',function(){isScratching=false;});
+
 document.getElementById('showBtn').onclick=function(){
   document.getElementById('pass').classList.add('hidden');
   document.getElementById('reveal').classList.remove('hidden');
-  if(imposters.indexOf(current)!==-1){
-    document.getElementById('word').innerText='😈 انت الامبوستر!';
-  }else{
-    document.getElementById('word').innerText='الكلمة: '+secret;
-  }
+  if(imposters.indexOf(current)!=-1){
+    if(firstImpName==""){firstImpName=players[current];document.getElementById('word').innerText='😈 انت الامبوستر!';}
+    else{document.getElementById('word').innerText='😈 انت الامبوستر!\nومعاك: '+firstImpName;}
+  }else{document.getElementById('word').innerText='الكلمة: '+secret;}
+  setTimeout(setupScratch,50);
 };
-document.getElementById('nextBtn').onclick=function(){
-  current++;
-  if(current>=players.length){
-    document.getElementById('reveal').classList.add('hidden');
-    document.getElementById('done').classList.remove('hidden');
-    document.getElementById('doneText').innerText = impCount==2 ? 'فيه 2 امبوستر بينكم! دوروا عليهم' : 'فيه 1 امبوستر بينكم! دوروا عليه';
-  }else{
-    showPass();
-  }
-};
-</script>
-</body>
-</html>
+document.getElementById('nextBtn').onclick=function(){current++;if(current>=players.length){document.getElementById('reveal').classList.add('hidden');document.getElementById('done').classList.remove('hidden');document.getElementById('doneText').innerText=impCount==2?'فيه 2 امبوستر بينكم':'فيه 1 امبوستر بينكم';}else showPass();};
+</script></body></html>
