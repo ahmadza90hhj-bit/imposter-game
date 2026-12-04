@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة الامبوستر</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#111827">
+<style>
+body{font-family:system-ui;background:#111827;color:white;text-align:center;padding:20px}
+.card{background:#1f2937;padding:20px;border-radius:20px;max-width:450px;margin:auto}
+input,select,button{width:100%;padding:14px;margin:6px 0;border-radius:12px;border:none;font-size:18px;box-sizing:border-box}
+button{background:#ef4444;color:white;font-weight:bold}
+button.green{background:#22c55e}
+button.add{background:#3b82f6}
+button.small{width:auto;padding:8px 14px;background:#374151}
+.hidden{display:none}
+.big{font-size:32px;font-weight:bold;margin:20px 0}
+.row{display:flex;gap:5px;align-items:center}
+.row input{flex:1}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🕵️ لعبة الامبوستر</h1>
+<div id="setup">
+<p>اكتب اسم كل لاعب في خانة لوحده:</p>
+<div id="playersBox"></div>
+<button class="add" onclick="addPlayer()">+ اضافة لاعب</button>
+<select id="cat">
+<option value="حيوانات">حيوانات</option>
+<option value="اكل">اكل</option>
+<option value="اماكن">اماكن</option>
+<option value="اشياء">اشياء</option>
+</select>
+<button onclick="start()">ابدأ اللعبة</button>
+</div>
+<div id="pass" class="hidden">
+<h2 id="passName"></h2>
+<p>سلم الموبايل للاعب ده، ودوس اظهار</p>
+<button onclick="showWord()">اظهار كلمتي</button>
+</div>
+<div id="reveal" class="hidden">
+<div class="big" id="word"></div>
+<button class="green" onclick="next()">تمام، اللي بعده</button>
+</div>
+<div id="done" class="hidden">
+<h2>خلصتوا؟</h2>
+<p>ناقشوا بعض واكتشفوا مين الامبوستر!</p>
+<button onclick="location.reload()">لعبة جديدة</button>
+</div>
+</div>
+<script>
+const words={
+"حيوانات":["اسد","قطة","كلب","فيل","حصان","قرد","نمر","دب"],
+"اكل":["بيتزا","كشري","برجر","ملوخية","محشي","شاورما","فول","طعمية"],
+"اماكن":["المدرسة","السينما","البحر","الحديقة","المستشفى","السوق","النادي","المطار"],
+"اشياء":["موبايل","كورة","كتاب","نضارة","عربية","ساعة","كرسي","مفتاح"]
+};
+let players=[], imposterIdx=0, secret="", current=0;
+function addPlayer(name=""){
+  let box=document.getElementById('playersBox');
+  let div=document.createElement('div');
+  div.className='row';
+  let count=box.children.length+1;
+  div.innerHTML='<input class="p-input" placeholder="اللاعب '+count+'" value="'+name+'"><button class="small" onclick="this.parentElement.remove()">✕</button>';
+  box.appendChild(div);
+}
+for(let i=0;i<4;i++) addPlayer();
+function start(){
+  players=[...document.querySelectorAll('.p-input')].map(e=>e.value.trim()).filter(s=>s);
+  if(players.length<3){alert('اكتب 3 لاعبين على الاقل');return;}
+  let cat=document.getElementById('cat').value;
+  let list=words[cat];
+  secret=list[Math.floor(Math.random()*list.length)];
+  imposterIdx=Math.floor(Math.random()*players.length);
+  current=0;
+  document.getElementById('setup').classList.add('hidden');
+  showPass();
+}
+function showPass(){
+  document.getElementById('pass').classList.remove('hidden');
+  document.getElementById('reveal').classList.add('hidden');
+  document.getElementById('passName').innerText='دور: '+players[current];
+}
+function showWord(){
+  document.getElementById('pass').classList.add('hidden');
+  document.getElementById('reveal').classList.remove('hidden');
+  if(current===imposterIdx){
+    document.getElementById('word').innerText='😈 انت الامبوستر!';
+  }else{
+    document.getElementById('word').innerText='الكلمة: '+secret;
+  }
+}
+function next(){
+  current++;
+  if(current>=players.length){
+    document.getElementById('reveal').classList.add('hidden');
+    document.getElementById('done').classList.remove('hidden');
+  }else{
+    showPass();
+  }
+}
+</script>
+</body>
+</html>
